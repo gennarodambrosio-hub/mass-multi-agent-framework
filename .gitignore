@@ -1,0 +1,41 @@
+# Python caches and virtualenvs
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+
+# Test and tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# OS and editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Secrets
+.env
+.env.*
+
+# Local runtime artifacts
+artifacts/
+generated_project/
+*.log
+*.sqlite3
+
+# Session outputs and benchmark runs (recreated at runtime)
+sessions/
+benchmark_archives/
+benchmark_runs/
+
+# Third-party benchmark (see documentazione/08_benchmark.md) — add locally, not versioned here
+external/
