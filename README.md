@@ -141,9 +141,11 @@ pytest · Selenium
 
 ## 📚 Documentation
 
-Detailed docs live in [`documentazione/`](documentazione/README.md) (Italian):
-architecture, agents, workflow, LLM providers, configuration, usage, benchmark,
-extension guide, and HPC/vLLM deployment. *An English version is in progress.*
+Detailed docs cover architecture, agents, workflow, LLM providers, configuration,
+usage, benchmark, extension guide, and HPC/vLLM deployment, in both languages:
+
+- 🇬🇧 **English** — [`documentation/`](documentation/README.md)
+- 🇮🇹 **Italiano** — [`documentazione/`](documentazione/README.md)
 
 ## 📄 License
 

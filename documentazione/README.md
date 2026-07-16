@@ -1,4 +1,6 @@
-# Handbook MASS — Documentazione per il tesista
+# Handbook MASS — Documentazione
+
+> 🌐 [🇬🇧 English](../documentation/README.md) · **Italiano**
 
 Questa è la documentazione principale e aggiornata del sistema **MASS**
 (Multi-Agent Sequential System). È scritta per chi eredita il progetto e deve
