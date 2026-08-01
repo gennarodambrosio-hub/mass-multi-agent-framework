@@ -24,7 +24,7 @@ different models per role.
 
 > 🎓 Developed as my MSc thesis in Computer Engineering at the **University of Salerno**
 > (*"A Mixture-of-Models Multi-Agent Framework for Autonomous Software Development"*)
-> [read the full thesis (PDF)](thesis/Master_Thesis_Gennaro_DAmbrosio.pdf).
+> [read the full thesis (PDF)](mass-multi-agent-framework/Master_Thesis_Gennaro_DAmbrosio.pdf).
 
 ## ✨ Highlights
 
