@@ -23,8 +23,7 @@ Google Gemini or Mistral can be assigned to each role via a YAML file — even m
 different models per role.
 
 > 🎓 Developed as my MSc thesis in Computer Engineering at the **University of Salerno**
-> (*"A Mixture-of-Models Multi-Agent Framework for Autonomous Software Development"*)
-> [read the full thesis (PDF)](mass-multi-agent-framework/Master_Thesis_Gennaro_DAmbrosio.pdf).
+> (*"A Mixture-of-Models Multi-Agent Framework for Autonomous Software Development"*).
 
 ## ✨ Highlights
 
