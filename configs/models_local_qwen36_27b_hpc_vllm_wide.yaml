@@ -100,7 +100,7 @@ roles:
     api_key_env: LOCAL_QWEN_API_KEY
     base_url: http://localhost:8003/v1
     temperature: 0.0
-    max_tokens: 16384
+    max_tokens: 32768
     request_timeout_seconds: 1500
     hard_timeout_seconds: 1530
     max_attempts: 1
@@ -115,7 +115,7 @@ roles:
     api_key_env: LOCAL_QWEN_API_KEY
     base_url: http://localhost:8003/v1
     temperature: 0.2
-    max_tokens: 16384
+    max_tokens: 32768
     request_timeout_seconds: 1500
     hard_timeout_seconds: 1530
     max_attempts: 1

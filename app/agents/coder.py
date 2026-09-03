@@ -26,7 +26,6 @@ class GenerationPayload:
 class CoderAgent(BaseAgent):
     GENERATED_PROJECT_ROOT = 'generated_project'
     AGENTIC_MAX_TOOL_STEPS = 50
-    PROMPT_MODULES = {'console': 'coder_console.txt', 'web': 'coder_web.txt', 'django': 'coder_django.txt', 'repair': 'coder_repair.txt', 'tests': 'coder_tests.txt'}
 
     def __init__(self, *args, file_tool: FileTool, test_tool: TestTool | None=None, **kwargs) -> None:
         super().__init__(*args, **kwargs)
@@ -124,37 +123,11 @@ class CoderAgent(BaseAgent):
         body = content.strip() or 'Agentic implementation completed.'
         return f"{body}\n\nFiles in project:\n{file_lines or '- (none)'}\n\nSyntax/framework validation: {syntax_status}{error_lines}"
 
-    def _select_prompt_modules(self, state: GraphState, next_iteration: int) -> list[str]:
-        contract = state.get('benchmark_contract_compact') or {}
-        project_type = str(contract.get('project_type') or '').strip().lower()
-        technical_stack = str(contract.get('technical_stack') or '').strip().lower()
-        reviewer_feedback = str(state.get('reviewer_feedback') or '').lower()
-        modules: list[str] = []
-        if project_type in ('console', 'batch'):
-            modules.append('console')
-        if project_type == 'website':
-            modules.append('web')
-        if 'django' in technical_stack or self.file_tool.resolve_path(f'{self.GENERATED_PROJECT_ROOT}/manage.py').exists():
-            modules.append('django')
-        if next_iteration > 1:
-            modules.append('repair')
-        if 'local_test_bug' in reviewer_feedback:
-            modules.append('tests')
-        return modules
-
-    def _compose_prompt(self, base_text: str, modules: list[str]) -> str:
-        prompt_parts = [base_text]
-        for module in modules:
-            module_path = self.prompt_path.with_name(self.PROMPT_MODULES[module])
-            prompt_parts.append(module_path.read_text(encoding='utf-8').strip())
-        return '\n\n'.join(prompt_parts)
-
     def _load_prompt_for_state(self, state: GraphState, next_iteration: int) -> str:
-        return self._compose_prompt(self.load_prompt(), self._select_prompt_modules(state, next_iteration))
+        return self.load_prompt()
 
     def _load_agentic_prompt_for_state(self, state: GraphState, next_iteration: int) -> str:
-        base = self.prompt_path.with_name('coder_agentic.txt').read_text(encoding='utf-8').strip()
-        return self._compose_prompt(base, self._select_prompt_modules(state, next_iteration))
+        return self.prompt_path.with_name('coder_agentic.txt').read_text(encoding='utf-8').strip()
 
     def _get_current_project_files(self, error_paths: list[str]=None) -> str:
         """Return the subset of project files the coder needs."""

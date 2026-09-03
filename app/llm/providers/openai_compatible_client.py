@@ -222,9 +222,13 @@ class OpenAICompatibleClient(BaseLLMClient):
     @staticmethod
     def _read_api_key(config: RoleModelConfig) -> str:
         if not config.api_key_env:
+            if config.base_url and ("localhost" in config.base_url or "127.0.0.1" in config.base_url):
+                return "local-vllm-token"
             raise ValueError(f"Role '{config.role}' with provider 'openai_compatible' requires 'api_key_env' in config.")
         api_key = os.getenv(config.api_key_env)
         if not api_key:
+            if (config.base_url and ("localhost" in config.base_url or "127.0.0.1" in config.base_url)) or config.api_key_env.startswith("LOCAL_"):
+                return "local-vllm-token"
             raise RuntimeError(f"Missing required environment variable '{config.api_key_env}' for role '{config.role}'.")
         return api_key
 

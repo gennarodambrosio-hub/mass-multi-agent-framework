@@ -1716,6 +1716,9 @@ def main() -> None:
     if core_mode_value not in {'multi_agent', 'single_agent', 'opencode'}:
         raise ValueError(f'Unsupported core_mode: {core_mode_value}')
     projecteval_root = Path(projecteval_root_value).resolve()
+    if not (projecteval_root / 'data' / 'project_eval_project.json').exists():
+        from app.ui_backend.projecteval_data import find_projecteval_root
+        projecteval_root = find_projecteval_root(projecteval_root_value).resolve()
     dataset = load_projecteval_dataset(projecteval_root / 'data' / 'project_eval_project.json')
     selected_ids = parse_project_ids(project_ids_value, sorted(dataset.keys(), key=int))
     experiment_date = experiment_date_value or datetime.now().strftime('%Y%m%d-pass1')

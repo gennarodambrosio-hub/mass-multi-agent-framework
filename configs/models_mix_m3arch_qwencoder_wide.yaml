@@ -92,14 +92,14 @@ roles:
   parameter_solver:
     <<: *local_qwen36
     temperature: 0.0
-    max_tokens: 16384
+    max_tokens: 32768
     request_timeout_seconds: 480
     hard_timeout_seconds: 510
     max_attempts: 3
   parameter_repairer:
     <<: *local_qwen36
     temperature: 0.2
-    max_tokens: 16384
+    max_tokens: 32768
     request_timeout_seconds: 480
     hard_timeout_seconds: 510
     max_attempts: 3

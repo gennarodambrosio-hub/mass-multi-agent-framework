@@ -54,8 +54,8 @@ roles:
   parameter_solver:
     <<: *hf_minimax_m3
     temperature: 0.0
-    max_tokens: 16384
+    max_tokens: 32768
   parameter_repairer:
     <<: *hf_minimax_m3
     temperature: 0.2
-    max_tokens: 16384
+    max_tokens: 32768

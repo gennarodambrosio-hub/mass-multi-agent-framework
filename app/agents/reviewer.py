@@ -10,7 +10,6 @@ from app.tools.file_tools import FileTool
 class ReviewerAgent(BaseAgent):
     GENERATED_PROJECT_ROOT = 'generated_project'
     AGENTIC_MAX_TOOL_STEPS = 15
-    PROMPT_MODULES = {'tests': 'reviewer_tests.txt', 'console': 'reviewer_console.txt', 'web': 'reviewer_web.txt', 'django': 'reviewer_django.txt'}
 
     def __init__(self, *args, file_tool: FileTool, **kwargs) -> None:
         super().__init__(*args, **kwargs)
@@ -51,21 +50,7 @@ class ReviewerAgent(BaseAgent):
         return {'review_status': status, 'reviewer_feedback': content, 'messages': append_message(state, 'reviewer', content), 'traces': traces}
 
     def _load_prompt_for_state(self, state: GraphState) -> str:
-        contract = state.get('benchmark_contract_compact') or {}
-        project_type = str(contract.get('project_type') or '').strip().lower()
-        technical_stack = str(contract.get('technical_stack') or '').strip().lower()
-        modules = ['tests']
-        if project_type in ('console', 'batch'):
-            modules.append('console')
-        if project_type == 'website':
-            modules.append('web')
-        if 'django' in technical_stack or self.file_tool.resolve_path(f'{self.GENERATED_PROJECT_ROOT}/manage.py').exists():
-            modules.append('django')
-        prompt_parts = [self.load_prompt()]
-        for module in modules:
-            module_path = self.prompt_path.with_name(self.PROMPT_MODULES[module])
-            prompt_parts.append(module_path.read_text(encoding='utf-8').strip())
-        return '\n\n'.join(prompt_parts)
+        return self.load_prompt()
 
     @staticmethod
     def _augment_prompt_for_tools(prompt: str) -> str:

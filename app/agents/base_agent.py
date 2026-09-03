@@ -22,9 +22,9 @@ class BaseAgent(ABC):
     AGENTIC_LENGTH_EMPTY_MAX_RETRIES = 2
     JSON_PAYLOAD_MAX_RETRIES = 3
     JSON_PAYLOAD_RETRY_INTERVAL_SECONDS = 30
-    MAX_TOOL_STEPS = 12
+    MAX_TOOL_STEPS = 8
     AGENTIC_STEP_MAX_TOKENS = 32768
-    AGENTIC_CONTEXT_COMPACTION = os.getenv('MASS_AGENTIC_CONTEXT_COMPACTION', '0').strip().lower() not in ('0', 'false', 'no', '')
+    AGENTIC_CONTEXT_COMPACTION = os.getenv('MASS_AGENTIC_CONTEXT_COMPACTION', '1').strip().lower() not in ('0', 'false', 'no', '')
 
     def __init__(self, llm: BaseLLMClient, prompt_path: Path) -> None:
         self.llm = llm
@@ -37,6 +37,24 @@ class BaseAgent(ABC):
     @staticmethod
     def _sanitize_token(value: str) -> str:
         return ''.join((ch if ch.isalnum() or ch in {'-', '_'} else '_' for ch in value))
+
+    @staticmethod
+    def _strip_code_fence(text: str) -> str:
+        lines = text.strip().splitlines()
+        if lines and lines[0].strip().startswith('```'):
+            lines = lines[1:]
+        if lines and lines[-1].strip().startswith('```'):
+            lines = lines[:-1]
+        return '\n'.join(lines).strip()
+
+    @staticmethod
+    def _extract_json_object(text: str) -> str:
+        stripped = BaseAgent._strip_code_fence(text.strip())
+        start = stripped.find('{')
+        end = stripped.rfind('}')
+        if start == -1 or end == -1 or end <= start:
+            return stripped
+        return stripped[start:end + 1]
 
     def _save_transcript(self, *, state: GraphState, role: str, system_prompt: str, user_prompt: str, response: ModelResponse) -> str | None:
         workspace = state.get('workspace')
@@ -161,6 +179,12 @@ class BaseAgent(ABC):
             record(response, step=step, duration_ms=duration_ms, transcript_path=transcript_path)
             tool_calls = list(response.tool_calls or [])
             if not tool_calls:
+                # Guard against early empty termination anomaly (when model returns empty text or reasoning snippet on step 1 without calling tools)
+                if step == 1 and (not response.text or len(response.text.strip()) < 30):
+                    self.logger.warning('Agent %s returned an empty response with no tool calls on step 1; sending nudge to invoke tools.', self.__class__.__name__)
+                    messages.append(ChatMessage(role='assistant', content=response.text or ''))
+                    messages.append(ChatMessage(role='user', content='You did not call any tools. You must implement the project files using the `write_file` tool. Call `write_file` now to create the required project files.'))
+                    continue
                 final_text = response.text or ''
                 break
             messages.append(ChatMessage(role='assistant', content=response.text or '', tool_calls=tool_calls))
